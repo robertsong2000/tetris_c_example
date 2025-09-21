@@ -3,7 +3,7 @@
 
 // 窗口尺寸
 #define WINDOW_WIDTH 800
-#define WINDOW_HEIGHT 600
+#define WINDOW_HEIGHT 700
 #define WINDOW_TITLE "俄罗斯方块"
 
 // 游戏区域
