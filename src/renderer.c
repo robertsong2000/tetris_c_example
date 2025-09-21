@@ -46,16 +46,45 @@ bool init_renderer(Renderer* renderer) {
     }
     printf("SDL_ttf初始化成功！\n");
     
-    // 加载字体（使用系统默认字体）
-    renderer->font = TTF_OpenFont("/System/Library/Fonts/Helvetica.ttc", 24);
-    if (!renderer->font) {
-        // 尝试其他系统字体
-        renderer->font = TTF_OpenFont("/System/Library/Fonts/Arial.ttf", 24);
-        if (!renderer->font) {
-            renderer->font = TTF_OpenFont("/System/Library/Fonts/Helvetica.ttf", 24);
-            if (!renderer->font) {
-                printf("字体加载失败: %s\n", TTF_GetError());
-                printf("将继续运行，但UI文本可能无法显示\n");
+    // 加载字体（优先使用支持中文的字体）
+    printf("正在加载字体...\n");
+    
+    // 尝试macOS的经典中文字体 - 华文黑体
+    renderer->font = TTF_OpenFont("/System/Library/Fonts/STHeiti Medium.ttc", 24);
+    if (renderer->font) {
+        printf("成功加载华文黑体字体！\n");
+    } else {
+        printf("华文黑体加载失败: %s\n", TTF_GetError());
+        
+        // 尝试华文黑体轻量版
+        renderer->font = TTF_OpenFont("/System/Library/Fonts/STHeiti Light.ttc", 24);
+        if (renderer->font) {
+            printf("成功加载华文黑体轻量版字体！\n");
+        } else {
+            printf("华文黑体轻量版加载失败: %s\n", TTF_GetError());
+            
+            // 尝试CJK符号备用字体
+            renderer->font = TTF_OpenFont("/System/Library/Fonts/CJKSymbolsFallback.ttc", 24);
+            if (renderer->font) {
+                printf("成功加载CJK符号备用字体！\n");
+            } else {
+                printf("CJK符号备用字体加载失败: %s\n", TTF_GetError());
+                
+                // 尝试系统英文字体作为最后备选
+                renderer->font = TTF_OpenFont("/System/Library/Fonts/Helvetica.ttc", 24);
+                if (!renderer->font) {
+                    renderer->font = TTF_OpenFont("/System/Library/Fonts/Arial.ttf", 24);
+                    if (!renderer->font) {
+                        renderer->font = TTF_OpenFont("/System/Library/Fonts/Helvetica.ttf", 24);
+                        if (!renderer->font) {
+                            printf("所有字体加载失败: %s\n", TTF_GetError());
+                            printf("将继续运行，但UI文本可能无法显示\n");
+                        }
+                    }
+                }
+                if (renderer->font) {
+                    printf("成功加载英文字体作为备选！\n");
+                }
             }
         }
     }
@@ -194,7 +223,7 @@ void render_ui(const Renderer* renderer, const GameBoard* board) {
     
     // 分数
     snprintf(text, sizeof(text), "分数: %d", board->score);
-    surface = TTF_RenderText_Solid(renderer->font, text, text_color);
+    surface = TTF_RenderUTF8_Solid(renderer->font, text, text_color);
     if (surface) {
         texture = SDL_CreateTextureFromSurface(renderer->renderer, surface);
         rect.x = SCORE_AREA_X;
@@ -208,7 +237,7 @@ void render_ui(const Renderer* renderer, const GameBoard* board) {
     
     // 等级
     snprintf(text, sizeof(text), "等级: %d", board->level);
-    surface = TTF_RenderText_Solid(renderer->font, text, text_color);
+    surface = TTF_RenderUTF8_Solid(renderer->font, text, text_color);
     if (surface) {
         texture = SDL_CreateTextureFromSurface(renderer->renderer, surface);
         rect.x = SCORE_AREA_X;
@@ -222,7 +251,7 @@ void render_ui(const Renderer* renderer, const GameBoard* board) {
     
     // 消除行数
     snprintf(text, sizeof(text), "行数: %d", board->lines);
-    surface = TTF_RenderText_Solid(renderer->font, text, text_color);
+    surface = TTF_RenderUTF8_Solid(renderer->font, text, text_color);
     if (surface) {
         texture = SDL_CreateTextureFromSurface(renderer->renderer, surface);
         rect.x = SCORE_AREA_X;
@@ -236,7 +265,7 @@ void render_ui(const Renderer* renderer, const GameBoard* board) {
     
     // 下一个方块标题
     snprintf(text, sizeof(text), "下一个:");
-    surface = TTF_RenderText_Solid(renderer->font, text, text_color);
+    surface = TTF_RenderUTF8_Solid(renderer->font, text, text_color);
     if (surface) {
         texture = SDL_CreateTextureFromSurface(renderer->renderer, surface);
         rect.x = NEXT_PIECE_X;
@@ -283,7 +312,7 @@ void render_game_over(const Renderer* renderer, const GameBoard* board) {
     
     // 游戏结束文字
     const char* game_over_text = "游戏结束!";
-    surface = TTF_RenderText_Solid(renderer->font, game_over_text, text_color);
+    surface = TTF_RenderUTF8_Solid(renderer->font, game_over_text, text_color);
     if (surface) {
         texture = SDL_CreateTextureFromSurface(renderer->renderer, surface);
         rect.x = WINDOW_WIDTH / 2 - surface->w / 2;
@@ -300,7 +329,7 @@ void render_game_over(const Renderer* renderer, const GameBoard* board) {
     text_color.g = 255;
     text_color.b = 255;
     const char* restart_text = "按R键重新开始";
-    surface = TTF_RenderText_Solid(renderer->font, restart_text, text_color);
+    surface = TTF_RenderUTF8_Solid(renderer->font, restart_text, text_color);
     if (surface) {
         texture = SDL_CreateTextureFromSurface(renderer->renderer, surface);
         rect.x = WINDOW_WIDTH / 2 - surface->w / 2;
@@ -323,7 +352,7 @@ void render_pause(const Renderer* renderer) {
     SDL_Color text_color = {255, 255, 255, 255};
     
     const char* pause_text = "暂停";
-    surface = TTF_RenderText_Solid(renderer->font, pause_text, text_color);
+    surface = TTF_RenderUTF8_Solid(renderer->font, pause_text, text_color);
     if (surface) {
         texture = SDL_CreateTextureFromSurface(renderer->renderer, surface);
         rect.x = WINDOW_WIDTH / 2 - surface->w / 2;

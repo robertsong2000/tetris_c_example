@@ -2,7 +2,7 @@
 
 # 编译器设置
 CC = gcc
-CFLAGS = -Wall -Wextra -std=c99 -O2 $(shell pkg-config --cflags sdl2 sdl2_ttf)
+CFLAGS = -Wall -Wextra -std=c99 -O2 -finput-charset=UTF-8 -fexec-charset=UTF-8 $(shell pkg-config --cflags sdl2 sdl2_ttf)
 LDFLAGS = $(shell pkg-config --libs sdl2 sdl2_ttf)
 
 # 源文件
