@@ -1,0 +1,62 @@
+# 编译生成的文件
+*.o
+*.obj
+*.exe
+*.out
+*.app
+tetris
+
+# 测试程序
+test_font
+test_game_ui
+
+# macOS系统文件
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Thumbnails
+._*
+
+# 文件可能包含在磁盘映像中
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# 直接下载的目录
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# 编辑器临时文件
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+*.sublime-*
+
+# 调试文件
+*.dSYM/
+*.pdb
+
+# 依赖库（如果使用本地依赖）
+libs/
+deps/
+
+# 构建目录
+build/
+cmake-build-*/
+
+# 日志文件
+*.log
+
+# 核心转储
+core
+core.*
